@@ -1,0 +1,1798 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Esame Fisiologia I - Simulazione</title>
+  <style>
+    :root {
+      --bg: #f5f7f8;
+      --paper: #ffffff;
+      --ink: #162026;
+      --muted: #66727a;
+      --line: #d7dde1;
+      --primary: #176b74;
+      --primary-dark: #0f4d54;
+      --accent: #b45d2a;
+      --ok: #16724b;
+      --bad: #b3261e;
+      --warn: #8a6500;
+      --soft-primary: #e8f3f4;
+      --soft-bad: #fae7e5;
+      --soft-ok: #e6f2ed;
+      --soft-warn: #fff4d8;
+      --shadow: 0 12px 30px rgba(22, 32, 38, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.45;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:disabled,
+    input:disabled,
+    textarea:disabled {
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 22px;
+      background: #ffffff;
+      border-right: 1px solid var(--line);
+      overflow: auto;
+    }
+
+    main {
+      padding: 28px;
+    }
+
+    .brand {
+      margin-bottom: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status-panel {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfc;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .timer.warning strong {
+      color: var(--warn);
+    }
+
+    .timer.danger strong {
+      color: var(--bad);
+    }
+
+    .progress {
+      width: 100%;
+      height: 10px;
+      background: #e8ecef;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress div {
+      width: 0%;
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 14px 0 18px;
+    }
+
+    .nav a {
+      display: grid;
+      place-items: center;
+      min-height: 34px;
+      color: var(--ink);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 13px;
+    }
+
+    .nav a.answered {
+      border-color: var(--primary);
+      background: var(--soft-primary);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .nav a.flagged {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 42px;
+      padding: 10px 14px;
+      border-radius: 7px;
+      background: #e9eef0;
+      color: var(--ink);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn.secondary {
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .btn.warn {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .notice {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--soft-warn);
+      color: #4f3a00;
+      font-size: 13px;
+    }
+
+    .exam-header,
+    .result-panel,
+    .history-panel,
+    .question {
+      max-width: 980px;
+      margin: 0 auto 18px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .exam-header {
+      padding: 22px;
+    }
+
+    .exam-header h2 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .exam-header p {
+      margin: 8px 0;
+      color: #334047;
+    }
+
+    .rules {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+      color: #334047;
+      font-size: 14px;
+    }
+
+    .question {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .question-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfc;
+    }
+
+    .question h3 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .tag {
+      flex: 0 0 auto;
+      align-self: start;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--soft-primary);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .question-body {
+      padding: 18px;
+    }
+
+    .prompt {
+      margin: 0 0 14px;
+      font-weight: 700;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .option input {
+      width: 20px;
+      height: 20px;
+      margin: 1px 0 0;
+      accent-color: var(--primary);
+    }
+
+    .letter {
+      font-weight: 700;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 210px;
+      resize: vertical;
+      padding: 12px;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    textarea:focus,
+    input:focus {
+      outline: 3px solid rgba(23, 107, 116, 0.18);
+      border-color: var(--primary);
+    }
+
+    .helper {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fbfcfc;
+      font-size: 14px;
+    }
+
+    .feedback.ok {
+      display: block;
+      border-color: #b9dccd;
+      background: var(--soft-ok);
+      color: #0f5132;
+    }
+
+    .feedback.bad {
+      display: block;
+      border-color: #efc4c0;
+      background: var(--soft-bad);
+      color: #681d19;
+    }
+
+    .feedback.warn {
+      display: block;
+      border-color: #efd891;
+      background: var(--soft-warn);
+      color: #4f3a00;
+    }
+
+    .result-panel {
+      display: none;
+      padding: 22px;
+    }
+
+    .result-panel.visible,
+    .history-panel.visible {
+      display: block;
+    }
+
+    .history-panel {
+      display: none;
+      padding: 22px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .result-box {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfc;
+    }
+
+    .result-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .result-box strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 24px;
+    }
+
+    .grade {
+      color: var(--primary-dark);
+    }
+
+    .grade.ins {
+      color: var(--bad);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 9px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eef3f5;
+    }
+
+    .save-note {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--soft-ok);
+      color: #0f5132;
+      font-size: 14px;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .history-item,
+    .review-card {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfc;
+    }
+
+    .history-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .history-item h3,
+    .review-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    .history-meta {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .history-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .mini-btn {
+      min-height: 34px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .review-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .review-card.correct {
+      border-color: #b9dccd;
+      background: var(--soft-ok);
+    }
+
+    .review-card.wrong {
+      border-color: #efc4c0;
+      background: var(--soft-bad);
+    }
+
+    .review-card.partial {
+      border-color: #efd891;
+      background: var(--soft-warn);
+    }
+
+    .answer-text {
+      white-space: pre-wrap;
+    }
+
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(245, 247, 248, 0.96);
+    }
+
+    .start-box {
+      width: min(760px, 100%);
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .start-box h2 {
+      margin: 0 0 10px;
+      font-size: 26px;
+      letter-spacing: 0;
+    }
+
+    .start-box label {
+      display: block;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .start-box input {
+      width: 100%;
+      min-height: 42px;
+      margin-top: 5px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+    }
+
+    .start-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: static;
+        height: auto;
+      }
+
+      main {
+        padding: 18px;
+      }
+
+      .result-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .question-head,
+      .helper,
+      .history-item,
+      .start-row {
+        display: grid;
+      }
+
+      .history-actions {
+        justify-content: stretch;
+      }
+
+      .history-actions .mini-btn {
+        width: 100%;
+      }
+
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav {
+        grid-template-columns: repeat(7, 1fr);
+      }
+    }
+
+    @media print {
+      aside,
+      .actions,
+      .start-screen,
+      .notice,
+      .btn {
+        display: none !important;
+      }
+
+      .app {
+        display: block;
+      }
+
+      main {
+        padding: 0;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      .question,
+      .exam-header,
+      .result-panel {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="start-screen" id="startScreen">
+    <div class="start-box">
+      <h2>Simulazione esame al PC</h2>
+      <p>La prova dura 40 minuti. Ogni tentativo genera domande diverse dalla banca disponibile. Alla consegna riceverai subito punteggio delle domande chiuse, valutazione automatica delle aperte e voto finale in trentesimi.</p>
+      <label for="studentName">Nome studente</label>
+      <input id="studentName" autocomplete="name" placeholder="Scrivi il tuo nome">
+      <div class="start-row">
+        <button class="btn primary" id="startBtn">Avvia prova</button>
+        <span class="muted">Il timer parte quando premi Avvia prova.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <h1>Fisiologia I</h1>
+        <p>12 domande a risposta multipla, 2 domande aperte.</p>
+      </div>
+
+      <div class="status-panel">
+        <div class="metric timer" id="timerBox">
+          <span>Tempo residuo</span>
+          <strong id="timer">40:00</strong>
+        </div>
+        <div class="metric">
+          <span>Risposte date</span>
+          <strong id="answeredCount">0/14</strong>
+        </div>
+        <div class="metric">
+          <span>Avanzamento</span>
+          <div class="progress" aria-label="Avanzamento risposte"><div id="progressBar"></div></div>
+        </div>
+      </div>
+
+      <nav class="nav" id="questionNav" aria-label="Navigazione domande"></nav>
+
+      <div class="actions">
+        <button class="btn primary" id="submitBtn">Consegna prova</button>
+        <button class="btn secondary" id="printBtn" disabled>Stampa risultato</button>
+        <button class="btn secondary" id="downloadBtn" disabled>Scarica report</button>
+        <button class="btn secondary" id="historyBtn">Prove salvate</button>
+        <button class="btn secondary" id="resetBtn">Ricomincia</button>
+      </div>
+
+      <div class="notice">
+        Ogni nuovo avvio pesca domande e alternative in ordine casuale. Le risposte aperte sono corrette automaticamente in base ai concetti attesi.
+      </div>
+    </aside>
+
+    <main>
+      <section class="exam-header">
+        <h2>Prova di Fisiologia I</h2>
+        <p><strong>Tempo:</strong> 40 minuti. <strong>Punteggio massimo:</strong> 30 punti.</p>
+        <div class="rules">
+          <p>Ogni domanda a risposta multipla vale 1,25 punti. Possono esserci una o più risposte corrette.</p>
+          <p>Se selezioni tutte le risposte corrette ottieni 1,25 punti. Se selezioni solo una parte delle risposte corrette, senza errori, ottieni un punteggio proporzionale. Se selezioni anche una sola risposta errata, il punteggio della domanda è 0.</p>
+          <p>Ogni domanda aperta vale da 0 a 7,5 punti. Se una risposta aperta è assente o gravemente insufficiente, il voto finale è INS.</p>
+        </div>
+      </section>
+
+      <section class="result-panel" id="resultPanel" aria-live="polite">
+        <h2>Risultato finale</h2>
+        <p id="resultIntro"></p>
+        <div class="result-grid">
+          <div class="result-box">
+            <span>Domande chiuse</span>
+            <strong id="mcqScore">0/15</strong>
+          </div>
+          <div class="result-box">
+            <span>Domande aperte</span>
+            <strong id="openScore">0/15</strong>
+          </div>
+          <div class="result-box">
+            <span>Totale</span>
+            <strong id="totalScore">0/30</strong>
+          </div>
+          <div class="result-box">
+            <span>Voto</span>
+            <strong class="grade" id="finalGrade">INS</strong>
+          </div>
+        </div>
+        <div id="resultReason"></div>
+        <p class="save-note" id="saveNote"></p>
+        <table id="scoreTable">
+          <thead>
+            <tr>
+              <th>Domanda</th>
+              <th>Esito</th>
+              <th>Punti</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section class="history-panel" id="historyPanel" aria-live="polite">
+        <h2>Prove salvate</h2>
+        <p>Le prove consegnate vengono salvate in questo browser. Da qui puoi rivedere risposte date, risposte corrette, punti e concetti mancanti.</p>
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <form id="examForm"></form>
+    </main>
+  </div>
+
+  <script>
+    const exam = {
+      durationSeconds: 40 * 60,
+      mcqValue: 1.25,
+      severeOpenThreshold: 2.5,
+      questions: [
+        {
+          id: 1,
+          type: "mcq",
+          topic: "Osmolarità",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "Due soluzioni con uguale osmolarità contengono lo stesso numero di particelle di soluto per unità di volume.",
+            b: "Due soluzioni con uguale osmolarità sono dette isosmotiche.",
+            c: "L'osmolarità tiene conto del grado di dissociazione del soluto.",
+            d: "La pressione osmotica dipende principalmente dalla carica elettrica e dalla dimensione delle particelle."
+          },
+          correct: ["a", "b", "c"]
+        },
+        {
+          id: 2,
+          type: "mcq",
+          topic: "Osmosi",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "L'osmosi è il movimento netto di acqua attraverso una membrana semipermeabile.",
+            b: "L'acqua tende a muoversi verso il compartimento con maggiore concentrazione di soluti indiffusibili.",
+            c: "L'osmosi richiede sempre consumo diretto di ATP.",
+            d: "La pressione osmotica aumenta all'aumentare del numero di particelle di soluto indiffusibili."
+          },
+          correct: ["a", "b", "d"]
+        },
+        {
+          id: 3,
+          type: "mcq",
+          topic: "Tonicità",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "Una soluzione ipertonica tende a determinare raggrinzimento cellulare.",
+            b: "Una soluzione ipotonica può determinare rigonfiamento cellulare.",
+            c: "La tonicità dipende anche dalla permeabilità della membrana al soluto.",
+            d: "Una soluzione iperosmotica è sempre ipertonica, anche se il soluto è altamente diffusibile."
+          },
+          correct: ["a", "b", "c"]
+        },
+        {
+          id: 4,
+          type: "mcq",
+          topic: "Diffusione semplice",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "La diffusione semplice è un processo passivo.",
+            b: "Il flusso netto aumenta all'aumentare della differenza di concentrazione ai due lati della membrana.",
+            c: "La diffusione semplice mostra saturazione quando tutti i carrier sono occupati.",
+            d: "Le molecole lipofile attraversano più facilmente il doppio strato fosfolipidico."
+          },
+          correct: ["a", "b", "d"]
+        },
+        {
+          id: 5,
+          type: "mcq",
+          topic: "Permeabilità",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "Il coefficiente di permeabilità ha le dimensioni di una velocità.",
+            b: "La permeabilità è direttamente proporzionale allo spessore della membrana.",
+            c: "La permeabilità dipende anche dal coefficiente di ripartizione del soluto.",
+            d: "A parità di altre condizioni, una sostanza più lipofila tende ad attraversare più facilmente la membrana."
+          },
+          correct: ["a", "c", "d"]
+        },
+        {
+          id: 6,
+          type: "mcq",
+          topic: "Carrier",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "La diffusione facilitata avviene secondo gradiente e non richiede consumo diretto di ATP.",
+            b: "Le proteine carrier possono andare incontro a saturazione.",
+            c: "Il trasporto mediato da carrier è tipicamente selettivo per il substrato.",
+            d: "Nella diffusione facilitata la velocità cresce sempre linearmente senza raggiungere un massimo."
+          },
+          correct: ["a", "b", "c"]
+        },
+        {
+          id: 7,
+          type: "mcq",
+          topic: "Potenziale di equilibrio",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "Il potenziale di equilibrio di uno ione dipende dal rapporto tra le sue concentrazioni ai due lati della membrana.",
+            b: "L'equazione di Nernst permette di stimare il potenziale di equilibrio per un singolo ione.",
+            c: "Per uno ione negativo il segno della valenza deve essere considerato nel calcolo.",
+            d: "Il potenziale di equilibrio dipende esclusivamente dalla dimensione fisica dello ione."
+          },
+          correct: ["a", "b", "c"]
+        },
+        {
+          id: 8,
+          type: "mcq",
+          topic: "Potenziale d'azione",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "Il potenziale d'azione è un fenomeno tutto o nulla.",
+            b: "La fase di depolarizzazione rapida è legata all'ingresso di Na+ attraverso canali voltaggio-dipendenti.",
+            c: "La ripolarizzazione dipende anche dall'aumento della permeabilità al K+.",
+            d: "L'ampiezza del potenziale d'azione cresce proporzionalmente all'intensità dello stimolo sopra soglia."
+          },
+          correct: ["a", "b", "c"]
+        },
+        {
+          id: 9,
+          type: "mcq",
+          topic: "Canali voltaggio-dipendenti",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "I canali per il Na+ voltaggio-dipendenti hanno una cinetica rapida.",
+            b: "I canali per il K+ voltaggio-dipendenti si aprono più rapidamente dei canali per il Na+.",
+            c: "L'inattivazione dei canali per il Na+ contribuisce al periodo refrattario assoluto.",
+            d: "L'aumento della conduttanza al K+ favorisce la ripolarizzazione della membrana."
+          },
+          correct: ["a", "c", "d"]
+        },
+        {
+          id: 10,
+          type: "mcq",
+          topic: "Periodo refrattario",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "Nel periodo refrattario assoluto non è possibile generare un nuovo potenziale d'azione.",
+            b: "Nel periodo refrattario relativo può essere necessario uno stimolo più intenso per generare un nuovo potenziale d'azione.",
+            c: "Nel periodo refrattario assoluto un aumento dello stimolo consente sempre una nuova risposta.",
+            d: "Il periodo refrattario contribuisce alla propagazione unidirezionale dell'impulso."
+          },
+          correct: ["a", "b", "d"]
+        },
+        {
+          id: 11,
+          type: "mcq",
+          topic: "Sinapsi chimica",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "L'arrivo del potenziale d'azione alla terminazione presinaptica apre canali del Ca2+ voltaggio-dipendenti.",
+            b: "L'ingresso di Ca2+ favorisce la fusione delle vescicole sinaptiche con la membrana presinaptica.",
+            c: "Nella sinapsi chimica il segnale passa direttamente attraverso un poro citoplasmatico comune alle due cellule.",
+            d: "Il neurotrasmettitore agisce su recettori postsinaptici specifici."
+          },
+          correct: ["a", "b", "d"]
+        },
+        {
+          id: 12,
+          type: "mcq",
+          topic: "Giunzione neuromuscolare",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "Alla giunzione neuromuscolare il neurotrasmettitore principale è l'acetilcolina.",
+            b: "I recettori nicotinici della placca motrice sono recettori ionotropici.",
+            c: "L'attivazione dei recettori nicotinici può generare un potenziale di placca.",
+            d: "La miastenia gravis è dovuta a un aumento stabile del numero di recettori nicotinici funzionanti."
+          },
+          correct: ["a", "b", "c"]
+        },
+        {
+          id: 15,
+          type: "mcq",
+          topic: "Potenziali graduati",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "I potenziali graduati sono eventi tutto o nulla.",
+            b: "I potenziali graduati possono essere depolarizzanti o iperpolarizzanti.",
+            c: "I potenziali graduati si propagano con decremento nello spazio.",
+            d: "I potenziali graduati hanno sempre ampiezza e durata costanti."
+          },
+          correct: ["b", "c"]
+        },
+        {
+          id: 16,
+          type: "mcq",
+          topic: "Integrazione sinaptica",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "Un EPSP tende ad avvicinare il potenziale di membrana alla soglia.",
+            b: "Un IPSP tende a ridurre l'eccitabilità della cellula postsinaptica.",
+            c: "La sommazione spaziale richiede che gli stimoli arrivino tutti dalla stessa sinapsi.",
+            d: "La sommazione temporale dipende dalla frequenza con cui arrivano potenziali postsinaptici successivi."
+          },
+          correct: ["a", "b", "d"]
+        },
+        {
+          id: 17,
+          type: "mcq",
+          topic: "Recettori glutammatergici",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "I recettori AMPA sono recettori ionotropici per il glutammato.",
+            b: "I recettori NMDA sono completamente indipendenti dal voltaggio di membrana.",
+            c: "Il blocco da Mg2+ dei recettori NMDA viene rimosso dalla depolarizzazione.",
+            d: "I recettori NMDA possono contribuire all'ingresso di Ca2+ nella cellula postsinaptica."
+          },
+          correct: ["a", "c", "d"]
+        },
+        {
+          id: 18,
+          type: "mcq",
+          topic: "Liberazione del neurotrasmettitore",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "La liberazione del neurotrasmettitore è calcio-dipendente.",
+            b: "Le vescicole sinaptiche possono fondersi con la membrana presinaptica per esocitosi.",
+            c: "Il rilascio quantale indica che il neurotrasmettitore viene liberato in pacchetti discreti.",
+            d: "L'ingresso di Ca2+ nella terminazione presinaptica inibisce sempre la fusione vescicolare."
+          },
+          correct: ["a", "b", "c"]
+        },
+        {
+          id: 19,
+          type: "mcq",
+          topic: "Scossa muscolare e tetano",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "La scossa semplice comprende una fase di latenza, una fase di contrazione e una fase di rilasciamento.",
+            b: "Il tetano completo deriva dalla fusione di scosse successive ad alta frequenza.",
+            c: "Nel tetano completo la concentrazione citosolica di Ca2+ torna sempre al valore basale tra uno stimolo e il successivo.",
+            d: "L'aumento della frequenza di stimolazione può aumentare la tensione sviluppata dal muscolo."
+          },
+          correct: ["a", "b", "d"]
+        },
+        {
+          id: 20,
+          type: "mcq",
+          topic: "Relazione lunghezza-tensione",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "La tensione attiva dipende dal grado di sovrapposizione tra filamenti sottili e spessi.",
+            b: "La tensione attiva è massima quando actina e miosina non possono più interagire.",
+            c: "A lunghezze sarcomeriche molto elevate la forza attiva diminuisce.",
+            d: "A lunghezze sarcomeriche troppo basse la sovrapposizione eccessiva può ridurre la forza sviluppata."
+          },
+          correct: ["a", "c", "d"]
+        },
+        {
+          id: 21,
+          type: "mcq",
+          topic: "Accoppiamento eccitazione-contrazione",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "I tubuli T permettono la propagazione del segnale elettrico verso l'interno della fibra muscolare.",
+            b: "Il reticolo sarcoplasmatico è un deposito intracellulare di Ca2+.",
+            c: "La troponina lega direttamente ATP per produrre il colpo di forza.",
+            d: "Il Ca2+ legandosi alla troponina favorisce lo spostamento della tropomiosina dai siti dell'actina."
+          },
+          correct: ["a", "b", "d"]
+        },
+        {
+          id: 22,
+          type: "mcq",
+          topic: "Ponti actina-miosina",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "Il ciclo dei ponti trasversali richiede ATP.",
+            b: "La testa della miosina interagisce con l'actina quando i siti di legame sono disponibili.",
+            c: "Il distacco della miosina dall'actina richiede il legame di una nuova molecola di ATP.",
+            d: "L'idrolisi dell'ATP è inutile per il movimento della testa di miosina."
+          },
+          correct: ["a", "b", "c"]
+        },
+        {
+          id: 23,
+          type: "mcq",
+          topic: "Trasmissione lenta",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "La trasmissione sinaptica lenta coinvolge spesso recettori metabotropici.",
+            b: "Le risposte lente hanno sempre durata più breve delle risposte ionotropiche rapide.",
+            c: "Nei gangli autonomi possono coesistere componenti sinaptiche rapide e lente.",
+            d: "I recettori metabotropici possono modulare canali ionici tramite secondi messaggeri."
+          },
+          correct: ["a", "c", "d"]
+        },
+        {
+          id: 24,
+          type: "mcq",
+          topic: "Miastenia gravis",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "La miastenia gravis può ridurre l'efficacia della trasmissione alla giunzione neuromuscolare.",
+            b: "La patologia coinvolge recettori nicotinici dell'acetilcolina della placca motrice.",
+            c: "Nella miastenia gravis aumenta stabilmente il numero di recettori nicotinici funzionanti.",
+            d: "Un difetto della trasmissione neuromuscolare può causare affaticabilità muscolare."
+          },
+          correct: ["a", "b", "d"]
+        },
+        {
+          id: 25,
+          type: "mcq",
+          topic: "Potenziale di membrana",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "Il potenziale di membrana dipende dai gradienti ionici e dalla permeabilità relativa della membrana agli ioni.",
+            b: "La pompa Na+/K+ contribuisce al mantenimento dei gradienti ionici.",
+            c: "Se la membrana diventa più permeabile al K+, il potenziale tende ad avvicinarsi al potenziale di equilibrio del K+.",
+            d: "Il potenziale di membrana è indipendente dalla distribuzione degli ioni ai lati della membrana."
+          },
+          correct: ["a", "b", "c"]
+        },
+        {
+          id: 26,
+          type: "mcq",
+          topic: "Trasporto di membrana",
+          prompt: "Quali tra le seguenti affermazioni sono corrette? Scegli una o più alternative.",
+          options: {
+            a: "Il trasporto attivo primario utilizza direttamente energia metabolica, per esempio ATP.",
+            b: "La diffusione facilitata avviene contro gradiente grazie all'idrolisi diretta di ATP.",
+            c: "I canali ionici permettono il passaggio selettivo di ioni secondo gradiente elettrochimico.",
+            d: "Le pompe possono contribuire al mantenimento di gradienti di concentrazione tra interno ed esterno cellulare."
+          },
+          correct: ["a", "c", "d"]
+        },
+        {
+          id: 13,
+          type: "open",
+          topic: "Osmosi, osmolarità e tonicità",
+          prompt: "Descrivi il fenomeno dell'osmosi e spiega la differenza tra osmolarità e tonicità. Nella risposta indica il ruolo della membrana semipermeabile, dei soluti indiffusibili, della pressione osmotica e della permeabilità del soluto nel determinare variazioni del volume cellulare.",
+          rubric: [
+            { label: "osmosi e acqua attraverso membrana semipermeabile", points: 1.1, patterns: ["osmos", "acqua|solvente", "membrana\\s+semipermeabile|semipermeabile"] },
+            { label: "direzione del flusso verso compartimento più concentrato", points: 1.1, patterns: ["meno\\s+concentrat|maggiore\\s+concentraz|pi[uù]\\s+concentrat|solut[io]\\s+indiffusibil"] },
+            { label: "pressione osmotica e numero di particelle", points: 1.2, patterns: ["pressione\\s+osmotica", "particelle|osmolar", "van.?t\\s+hoff|cRT|π|pi"] },
+            { label: "osmolarità come particelle per litro", points: 1.1, patterns: ["osmolar", "particelle|molecole|ioni", "litro|volume|soluzione"] },
+            { label: "tonicità e volume cellulare", points: 1.2, patterns: ["tonicit", "volume\\s+cellular|volume\\s+della\\s+cellula|cellula", "iperton|ipoton|isoton"] },
+            { label: "ruolo della permeabilità del soluto", points: 1.8, patterns: ["permeabil", "diffusibil|indiffusibil|etanolo|xilitolo", "raggrinz|rigonfi|lisi|uscita\\s+di\\s+acqua|entrata\\s+di\\s+acqua"] }
+          ]
+        },
+        {
+          id: 14,
+          type: "open",
+          topic: "Potenziale d'azione e trasmissione sinaptica",
+          prompt: "Descrivi le fasi del potenziale d'azione in un neurone e collega la propagazione dell'impulso alla trasmissione sinaptica chimica. Includi il ruolo dei canali voltaggio-dipendenti per Na+, K+ e Ca2+, dei periodi refrattari e del rilascio del neurotrasmettitore.",
+          rubric: [
+            { label: "soglia, Na+ e depolarizzazione", points: 1.3, patterns: ["soglia", "Na\\+|sodio", "depolarizz", "voltaggio.?dipendent"] },
+            { label: "K+, ripolarizzazione e iperpolarizzazione", points: 1.2, patterns: ["K\\+|potassio", "ripolarizz", "iperpolarizz|after.?hyperpolarization|conduttanza"] },
+            { label: "inattivazione e periodi refrattari", points: 1.2, patterns: ["refrattar", "assolut", "relativ|inattiv"] },
+            { label: "propagazione lungo assone", points: 1.0, patterns: ["propag|conduzion", "assone|asson", "correnti\\s+locali|unidirezional"] },
+            { label: "mielina, nodi e conduzione saltatoria", points: 1.1, patterns: ["mielin|saltator", "nodi\\s+di\\s+Ranvier|Ranvier|diametro|velocit"] },
+            { label: "sinapsi chimica, Ca2+ e neurotrasmettitore", points: 1.7, patterns: ["Ca2\\+|calcio", "vescicol|fusione|esocitos", "neurotrasmettitor|acetilcolina|recettor", "postsinaptic|presinaptic"] }
+          ]
+        },
+        {
+          id: 27,
+          type: "open",
+          topic: "Diffusione e permeabilità di membrana",
+          prompt: "Descrivi la diffusione attraverso la membrana cellulare, distinguendo diffusione semplice e diffusione facilitata. Nella risposta includi legge di Fick, coefficiente di permeabilità, saturazione dei carrier e tipi di molecole che attraversano più facilmente il doppio strato lipidico.",
+          rubric: [
+            { label: "diffusione passiva secondo gradiente", points: 1.1, patterns: ["diffusion", "passiv|senza\\s+ATP|gradiente", "concentraz"] },
+            { label: "legge di Fick e flusso", points: 1.2, patterns: ["Fick", "flusso|Φ|phi", "area|dC|differenza\\s+di\\s+concentraz"] },
+            { label: "coefficiente di permeabilità", points: 1.3, patterns: ["permeabil|coefficiente\\s+P", "ripartizione|lipofil|idrof", "spessore|D.?b|Db"] },
+            { label: "diffusione semplice non saturabile", points: 1.1, patterns: ["semplice", "lineare|non\\s+satur", "doppio\\s+strato|membrana"] },
+            { label: "diffusione facilitata e carrier", points: 1.5, patterns: ["facilitat", "carrier|trasportator", "saturaz|Vmax|Michaelis"] },
+            { label: "molecole permeanti e non permeanti", points: 1.3, patterns: ["lipofil|apolar|CO2|O2|etanolo", "ioni|glucosio|amminoacidi|polari", "proteine\\s+di\\s+trasporto|canali|carrier"] }
+          ]
+        },
+        {
+          id: 28,
+          type: "open",
+          topic: "Sinapsi chimica e giunzione neuromuscolare",
+          prompt: "Spiega le fasi principali della trasmissione sinaptica chimica e applicale alla giunzione neuromuscolare. Includi arrivo del potenziale d'azione, ingresso di Ca2+, rilascio vescicolare, recettori postsinaptici, acetilcolina e potenziale di placca.",
+          rubric: [
+            { label: "arrivo del potenziale presinaptico", points: 1.0, patterns: ["potenziale\\s+d.?azione", "terminazione|presinaptic", "depolarizz"] },
+            { label: "ingresso di Ca2+", points: 1.3, patterns: ["Ca2\\+|calcio", "canali\\s+voltaggio|voltaggio.?dipendent", "ingresso|entrata"] },
+            { label: "vescicole ed esocitosi", points: 1.3, patterns: ["vescicol", "fusione|esocitos", "neurotrasmettitor|rilascio"] },
+            { label: "recettori postsinaptici", points: 1.1, patterns: ["recettor", "postsinaptic", "ionotropic|canale|potenziale\\s+postsinaptic"] },
+            { label: "acetilcolina e recettori nicotinici", points: 1.4, patterns: ["acetilcolina|ACh", "nicotinic", "placca\\s+motrice|giunzione\\s+neuromuscolare"] },
+            { label: "potenziale di placca e contrazione", points: 1.4, patterns: ["potenziale\\s+di\\s+placca", "soglia|potenziale\\s+d.?azione\\s+muscolare", "contraz|fibra\\s+muscolare"] }
+          ]
+        },
+        {
+          id: 29,
+          type: "open",
+          topic: "Contrazione muscolare scheletrica",
+          prompt: "Descrivi il meccanismo della contrazione del muscolo scheletrico, includendo accoppiamento eccitazione-contrazione, tubuli T, reticolo sarcoplasmatico, Ca2+, troponina/tropomiosina e ciclo dei ponti actina-miosina.",
+          rubric: [
+            { label: "accoppiamento eccitazione-contrazione", points: 1.0, patterns: ["eccitazione.?contrazione", "potenziale\\s+d.?azione", "fibra\\s+muscolare"] },
+            { label: "tubuli T e reticolo sarcoplasmatico", points: 1.3, patterns: ["tubuli\\s+T|T\\s+tubul", "reticolo\\s+sarcoplasmatico", "rilascio\\s+di\\s+calcio|Ca2\\+"] },
+            { label: "Ca2+ e proteine regolatorie", points: 1.3, patterns: ["calcio|Ca2\\+", "troponina", "tropomiosina"] },
+            { label: "actina e miosina", points: 1.2, patterns: ["actina", "miosina", "ponti|cross.?bridge|trasversal"] },
+            { label: "ATP e ciclo dei ponti", points: 1.4, patterns: ["ATP", "idrolisi|distacco|colpo\\s+di\\s+forza", "ciclo"] },
+            { label: "forza, lunghezza o tetano", points: 1.3, patterns: ["tensione|forza", "sarcomer|lunghezza|tetano|frequenza", "rilasciamento|SERCA|ricaptazione"] }
+          ]
+        },
+        {
+          id: 30,
+          type: "open",
+          topic: "Integrazione e plasticità sinaptica",
+          prompt: "Spiega come i neuroni integrano segnali eccitatori e inibitori e collega il concetto alla plasticità sinaptica. Fai riferimento a EPSP, IPSP, sommazione spaziale e temporale, recettori AMPA/NMDA e modificazioni a breve o lungo termine dell'efficacia sinaptica.",
+          rubric: [
+            { label: "EPSP e depolarizzazione", points: 1.1, patterns: ["EPSP", "depolarizz|eccitator", "soglia"] },
+            { label: "IPSP e inibizione", points: 1.1, patterns: ["IPSP", "iperpolarizz|inibitor", "GABA|Cl-|cloro"] },
+            { label: "sommazione spaziale e temporale", points: 1.4, patterns: ["sommazione", "spazial", "temporal"] },
+            { label: "integrazione al cono assonico", points: 1.0, patterns: ["integraz", "cono\\s+assonico|segmento\\s+iniziale|assone", "potenziale\\s+d.?azione"] },
+            { label: "AMPA/NMDA e Ca2+", points: 1.5, patterns: ["AMPA", "NMDA", "Ca2\\+|calcio|Mg2\\+|magnesio"] },
+            { label: "plasticità sinaptica", points: 1.4, patterns: ["plastic", "LTP|LTD|potenziamento|depressione", "breve\\s+termine|lungo\\s+termine|efficacia\\s+sinaptica"] }
+          ]
+        }
+      ]
+    };
+
+    const STORAGE_KEY = "fisiologiaExamAttemptsV1";
+    const optionLetters = ["a", "b", "c", "d"];
+    const questionBank = {
+      mcq: exam.questions.filter((question) => question.type === "mcq"),
+      open: exam.questions.filter((question) => question.type === "open")
+    };
+    exam.questions = buildExamQuestions();
+
+    const state = {
+      started: false,
+      submitted: false,
+      secondsLeft: exam.durationSeconds,
+      timerId: null,
+      startedAt: null,
+      currentAttempt: null
+    };
+
+    const form = document.getElementById("examForm");
+    const nav = document.getElementById("questionNav");
+    const timerEl = document.getElementById("timer");
+    const timerBox = document.getElementById("timerBox");
+    const answeredCount = document.getElementById("answeredCount");
+    const progressBar = document.getElementById("progressBar");
+    const submitBtn = document.getElementById("submitBtn");
+    const printBtn = document.getElementById("printBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const historyBtn = document.getElementById("historyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const startBtn = document.getElementById("startBtn");
+    const startScreen = document.getElementById("startScreen");
+    const historyPanel = document.getElementById("historyPanel");
+    const historyList = document.getElementById("historyList");
+
+    function normaliseText(text) {
+      return (text || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[’']/g, "'");
+    }
+
+    function wordCount(text) {
+      const words = normaliseText(text).match(/[a-z0-9+]+/g);
+      return words ? words.length : 0;
+    }
+
+    function formatPoints(value) {
+      return value.toLocaleString("it-IT", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatDateTime(value) {
+      return new Date(value).toLocaleString("it-IT", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function gradeText(attempt) {
+      return attempt.isIns ? "INS" : `${attempt.rounded}/30`;
+    }
+
+    function readAttempts() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeAttempts(attempts) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(attempts.slice(0, 50)));
+    }
+
+    function createAttemptId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return `attempt-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function saveAttempt(data) {
+      const attempt = {
+        ...data,
+        id: createAttemptId(),
+        studentName: document.getElementById("studentName").value.trim() || "Senza nome",
+        savedAt: new Date().toISOString(),
+        durationUsedSeconds: state.startedAt ? Math.max(0, Math.round((Date.now() - state.startedAt) / 1000)) : 0
+      };
+      const attempts = readAttempts();
+      attempts.unshift(attempt);
+      writeAttempts(attempts);
+      state.currentAttempt = attempt;
+      renderHistory();
+      return attempt;
+    }
+
+    function downloadAttempt(attempt) {
+      const blob = new Blob([buildAttemptReport(attempt)], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `prova-fisiologia-${attempt.savedAt.slice(0, 10)}-${attempt.id.slice(0, 8)}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function buildAttemptReport(attempt) {
+      const lines = [
+        "Prova di Fisiologia I - Report",
+        `Studente: ${attempt.studentName}`,
+        `Data: ${formatDateTime(attempt.savedAt)}`,
+        `Voto: ${gradeText(attempt)}`,
+        `Totale: ${formatPoints(attempt.total)}/30`,
+        `Domande chiuse: ${formatPoints(attempt.mcqTotal)}/15`,
+        `Domande aperte: ${formatPoints(attempt.openTotal)}/15`,
+        "",
+        "Dettaglio risposte"
+      ];
+
+      attempt.rows.forEach((row) => {
+        lines.push("");
+        lines.push(`${row.id}. ${row.topic} - ${row.status} - ${formatPoints(row.points)} punti`);
+        lines.push(row.prompt);
+        if (row.type === "mcq") {
+          lines.push(`Risposte date: ${row.selected.length ? row.selected.join(", ") : "nessuna"}`);
+          lines.push(`Risposte corrette: ${row.correct.join(", ")}`);
+          Object.entries(row.options).forEach(([letter, text]) => {
+            lines.push(`  ${letter}. ${text}`);
+          });
+        } else {
+          lines.push(`Risposta aperta (${row.words} parole):`);
+          lines.push(row.answer || "Nessuna risposta.");
+          lines.push(`Concetti riconosciuti: ${row.hits.length ? row.hits.join("; ") : "pochi o nessuno"}`);
+          lines.push(`Da migliorare: ${row.misses.length ? row.misses.join("; ") : "nessuno"}`);
+        }
+      });
+
+      return lines.join("\n");
+    }
+
+    function shuffle(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildExamQuestions() {
+      const mcq = sampleQuestions(questionBank.mcq, 12)
+        .map((question, index) => prepareQuestion(question, index + 1));
+      const open = sampleQuestions(questionBank.open, 2)
+        .map((question, index) => prepareQuestion(question, index + 13));
+      return [...mcq, ...open];
+    }
+
+    function sampleQuestions(pool, count) {
+      if (pool.length < count) {
+        throw new Error(`Banca domande insufficiente: richieste ${count}, disponibili ${pool.length}.`);
+      }
+      return shuffle(pool).slice(0, count);
+    }
+
+    function prepareQuestion(question, newId) {
+      if (question.type === "open") {
+        return {
+          ...question,
+          id: newId,
+          rubric: question.rubric.map((item) => ({
+            ...item,
+            patterns: [...item.patterns]
+          }))
+        };
+      }
+
+      const entries = shuffle(Object.entries(question.options));
+      const options = {};
+      const correct = [];
+      entries.forEach(([oldLetter, text], index) => {
+        const newLetter = optionLetters[index];
+        options[newLetter] = text;
+        if (question.correct.includes(oldLetter)) {
+          correct.push(newLetter);
+        }
+      });
+
+      return {
+        ...question,
+        id: newId,
+        options,
+        correct
+      };
+    }
+
+    function renderExam() {
+      form.innerHTML = "";
+      nav.innerHTML = "";
+      exam.questions.forEach((question) => {
+        const link = document.createElement("a");
+        link.href = `#q${question.id}`;
+        link.textContent = question.id;
+        link.id = `nav${question.id}`;
+        nav.appendChild(link);
+
+        const section = document.createElement("section");
+        section.className = "question";
+        section.id = `q${question.id}`;
+        section.dataset.id = question.id;
+        section.innerHTML = `
+          <div class="question-head">
+            <h3>${question.id}. ${question.topic}</h3>
+            <span class="tag">${question.type === "mcq" ? "1,25 punti" : "0-7,5 punti"}</span>
+          </div>
+          <div class="question-body">
+            <p class="prompt">${question.prompt}</p>
+            ${question.type === "mcq" ? renderOptions(question) : renderOpen(question)}
+            <div class="feedback" id="feedback${question.id}"></div>
+          </div>
+        `;
+        form.appendChild(section);
+      });
+      updateProgress();
+    }
+
+    function renderOptions(question) {
+      return `<div class="options">
+        ${Object.entries(question.options).map(([key, value]) => `
+          <label class="option">
+            <input type="checkbox" name="q${question.id}" value="${key}">
+            <span><span class="letter">${key}.</span> ${value}</span>
+          </label>
+        `).join("")}
+      </div>`;
+    }
+
+    function renderOpen(question) {
+      return `
+        <textarea name="q${question.id}" rows="10" placeholder="Scrivi qui la tua risposta..."></textarea>
+        <div class="helper">
+          <span>Risposta aperta valutata automaticamente su 7,5 punti.</span>
+          <span id="words${question.id}">0 parole</span>
+        </div>
+      `;
+    }
+
+    function selectedAnswers(questionId) {
+      return Array.from(document.querySelectorAll(`input[name="q${questionId}"]:checked`)).map((input) => input.value);
+    }
+
+    function openAnswer(questionId) {
+      const textarea = document.querySelector(`textarea[name="q${questionId}"]`);
+      return textarea ? textarea.value.trim() : "";
+    }
+
+    function updateProgress() {
+      let answered = 0;
+      exam.questions.forEach((question) => {
+        const done = question.type === "mcq"
+          ? selectedAnswers(question.id).length > 0
+          : wordCount(openAnswer(question.id)) >= 8;
+        document.getElementById(`nav${question.id}`)?.classList.toggle("answered", done);
+        if (done) answered += 1;
+      });
+      answeredCount.textContent = `${answered}/${exam.questions.length}`;
+      progressBar.style.width = `${Math.round((answered / exam.questions.length) * 100)}%`;
+    }
+
+    function updateWordCounts() {
+      exam.questions.filter((q) => q.type === "open").forEach((question) => {
+        const count = wordCount(openAnswer(question.id));
+        const el = document.getElementById(`words${question.id}`);
+        if (el) el.textContent = `${count} ${count === 1 ? "parola" : "parole"}`;
+      });
+    }
+
+    function scoreMcq(question) {
+      const selected = selectedAnswers(question.id);
+      const correct = question.correct;
+      const wrongSelected = selected.some((answer) => !correct.includes(answer));
+      if (wrongSelected) {
+        return { points: 0, selected, status: "errata", detail: "Hai selezionato almeno una risposta errata." };
+      }
+      if (selected.length === 0) {
+        return { points: 0, selected, status: "non risposta", detail: "Nessuna risposta selezionata." };
+      }
+      const selectedCorrect = selected.filter((answer) => correct.includes(answer)).length;
+      const points = exam.mcqValue * (selectedCorrect / correct.length);
+      const status = selectedCorrect === correct.length ? "corretta" : "parziale";
+      return { points, selected, status, detail: `Risposte corrette: ${correct.join(", ")}.` };
+    }
+
+    function scoreOpen(question) {
+      const answer = openAnswer(question.id);
+      const cleaned = normaliseText(answer);
+      const words = wordCount(answer);
+      if (!answer) {
+        return { points: 0, words, severe: true, missing: true, hits: [], misses: question.rubric.map((r) => r.label) };
+      }
+
+      const hits = [];
+      const misses = [];
+      let points = 0;
+
+      question.rubric.forEach((item) => {
+        let matched = 0;
+        item.patterns.forEach((pattern) => {
+          const re = new RegExp(pattern, "i");
+          if (re.test(cleaned)) matched += 1;
+        });
+        const ratio = Math.min(1, matched / item.patterns.length);
+        const earned = item.points * ratio;
+        points += earned;
+        if (ratio >= 0.67) {
+          hits.push(item.label);
+        } else {
+          misses.push(item.label);
+        }
+      });
+
+      if (words < 25) points = Math.min(points, 2.4);
+      if (words >= 25 && words < 55) points = Math.min(points, 5.0);
+      points = Math.min(7.5, Math.round(points * 100) / 100);
+      return {
+        points,
+        words,
+        severe: points < exam.severeOpenThreshold,
+        missing: false,
+        hits,
+        misses
+      };
+    }
+
+    function roundExamGrade(total) {
+      const floor = Math.floor(total);
+      const decimal = total - floor;
+      return decimal <= 0.5 ? floor : Math.ceil(total);
+    }
+
+    function gradeExam(auto = false) {
+      if (state.submitted) return;
+
+      state.submitted = true;
+      clearInterval(state.timerId);
+      Array.from(form.elements).forEach((el) => el.disabled = true);
+      submitBtn.disabled = true;
+      printBtn.disabled = false;
+      downloadBtn.disabled = false;
+
+      const rows = [];
+      let mcqTotal = 0;
+      let openTotal = 0;
+      let hasMissingOpen = false;
+      let hasSevereOpen = false;
+
+      exam.questions.forEach((question) => {
+        if (question.type === "mcq") {
+          const result = scoreMcq(question);
+          mcqTotal += result.points;
+          rows.push({
+            id: question.id,
+            type: question.type,
+            topic: question.topic,
+            prompt: question.prompt,
+            options: question.options,
+            correct: question.correct,
+            selected: result.selected,
+            status: result.status,
+            points: result.points,
+            detail: result.detail
+          });
+          showMcqFeedback(question, result);
+        } else {
+          const result = scoreOpen(question);
+          openTotal += result.points;
+          hasMissingOpen = hasMissingOpen || result.missing;
+          hasSevereOpen = hasSevereOpen || result.severe;
+          rows.push({
+            id: question.id,
+            type: question.type,
+            topic: question.topic,
+            prompt: question.prompt,
+            answer: openAnswer(question.id),
+            words: result.words,
+            hits: result.hits,
+            misses: result.misses,
+            status: result.missing ? "non risposta" : result.severe ? "gravemente insufficiente" : "valutata",
+            points: result.points,
+            detail: `${result.words} parole. Concetti riconosciuti: ${result.hits.length ? result.hits.join("; ") : "pochi o nessuno"}.`
+          });
+          showOpenFeedback(question, result);
+        }
+      });
+
+      const total = Math.round((mcqTotal + openTotal) * 100) / 100;
+      const rounded = roundExamGrade(total);
+      const isIns = rounded < 18 || hasMissingOpen || hasSevereOpen;
+      const resultData = { mcqTotal, openTotal, total, rounded, isIns, hasMissingOpen, hasSevereOpen, rows, auto };
+      const attempt = saveAttempt(resultData);
+      showResult(resultData, attempt);
+      document.getElementById("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function showMcqFeedback(question, result) {
+      const feedback = document.getElementById(`feedback${question.id}`);
+      const selected = result.selected.length ? result.selected.join(", ") : "nessuna";
+      feedback.className = `feedback ${result.points === exam.mcqValue ? "ok" : result.points > 0 ? "warn" : "bad"}`;
+      feedback.innerHTML = `<strong>${result.status.toUpperCase()} - ${formatPoints(result.points)} punti.</strong><br>Hai selezionato: ${selected}. ${result.detail}`;
+    }
+
+    function showOpenFeedback(question, result) {
+      const feedback = document.getElementById(`feedback${question.id}`);
+      feedback.className = `feedback ${result.severe ? "bad" : result.points >= 5 ? "ok" : "warn"}`;
+      feedback.innerHTML = `
+        <strong>${formatPoints(result.points)} / 7,5 punti.</strong><br>
+        Concetti riconosciuti: ${result.hits.length ? result.hits.join("; ") : "pochi o nessuno"}.<br>
+        Da migliorare: ${result.misses.length ? result.misses.join("; ") : "risposta completa per la correzione automatica"}.
+      `;
+    }
+
+    function showResult(data, attempt = state.currentAttempt) {
+      const panel = document.getElementById("resultPanel");
+      panel.classList.add("visible");
+
+      const name = document.getElementById("studentName").value.trim();
+      document.getElementById("resultIntro").textContent = `${name ? name + ", " : ""}${data.auto ? "tempo scaduto: la prova è stata consegnata automaticamente." : "prova consegnata."}`;
+      document.getElementById("mcqScore").textContent = `${formatPoints(data.mcqTotal)}/15`;
+      document.getElementById("openScore").textContent = `${formatPoints(data.openTotal)}/15`;
+      document.getElementById("totalScore").textContent = `${formatPoints(data.total)}/30`;
+
+      const finalGrade = document.getElementById("finalGrade");
+      finalGrade.textContent = data.isIns ? "INS" : `${data.rounded}/30`;
+      finalGrade.classList.toggle("ins", data.isIns);
+
+      const reason = document.getElementById("resultReason");
+      if (data.isIns) {
+        const parts = [];
+        if (data.rounded < 18) parts.push("punteggio finale inferiore a 18");
+        if (data.hasMissingOpen) parts.push("almeno una domanda aperta non risposta");
+        if (data.hasSevereOpen) parts.push("almeno una risposta aperta gravemente insufficiente");
+        reason.innerHTML = `<p><strong>Esito: INS.</strong> Motivo: ${parts.join("; ")}.</p>`;
+      } else {
+        reason.innerHTML = `<p><strong>Esito superato.</strong> Voto arrotondato secondo la regola della consegna.</p>`;
+      }
+
+      document.getElementById("saveNote").textContent = attempt
+        ? `Prova salvata nello storico del browser il ${formatDateTime(attempt.savedAt)}. Puoi rivederla da "Prove salvate" o scaricare il report.`
+        : "";
+
+      const tbody = document.querySelector("#scoreTable tbody");
+      tbody.innerHTML = "";
+      data.rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        const detail = row.type === "mcq"
+          ? `<strong>${escapeHtml(row.status)}</strong><br>Hai selezionato: ${escapeHtml(row.selected.length ? row.selected.join(", ") : "nessuna")}. Risposte corrette: ${escapeHtml(row.correct.join(", "))}.`
+          : `<strong>${escapeHtml(row.status)}</strong><br>${escapeHtml(row.detail)}`;
+        tr.innerHTML = `<td>${row.id}</td><td>${detail}</td><td>${formatPoints(row.points)}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderHistory(selectedId = null) {
+      const attempts = readAttempts();
+      if (!attempts.length) {
+        historyList.innerHTML = `<div class="history-item"><div><h3>Nessuna prova salvata</h3><p class="history-meta">Consegna una prova per farla comparire qui.</p></div></div>`;
+        return;
+      }
+
+      const selected = selectedId ? attempts.find((attempt) => attempt.id === selectedId) : null;
+      historyList.innerHTML = `
+        ${attempts.map((attempt) => `
+          <article class="history-item">
+            <div>
+              <h3>${escapeHtml(gradeText(attempt))} - ${escapeHtml(attempt.studentName)}</h3>
+              <p class="history-meta">${formatDateTime(attempt.savedAt)} · Totale ${formatPoints(attempt.total)}/30 · Chiuse ${formatPoints(attempt.mcqTotal)}/15 · Aperte ${formatPoints(attempt.openTotal)}/15</p>
+            </div>
+            <div class="history-actions">
+              <button class="mini-btn" data-action="review" data-id="${attempt.id}">Rivedi</button>
+              <button class="mini-btn" data-action="download" data-id="${attempt.id}">Scarica</button>
+            </div>
+          </article>
+        `).join("")}
+        ${selected ? renderAttemptReview(selected) : ""}
+      `;
+    }
+
+    function renderAttemptReview(attempt) {
+      return `
+        <div class="review-list">
+          <article class="review-card">
+            <h3>Revisione prova - ${escapeHtml(gradeText(attempt))}</h3>
+            <p class="history-meta">${escapeHtml(attempt.studentName)} · ${formatDateTime(attempt.savedAt)} · Totale ${formatPoints(attempt.total)}/30</p>
+          </article>
+          ${attempt.rows.map((row) => row.type === "mcq" ? renderMcqReview(row) : renderOpenReview(row)).join("")}
+        </div>
+      `;
+    }
+
+    function renderMcqReview(row) {
+      const cls = row.points === exam.mcqValue ? "correct" : row.points > 0 ? "partial" : "wrong";
+      const options = Object.entries(row.options).map(([letter, text]) => {
+        const marks = [];
+        if (row.selected.includes(letter)) marks.push("tua risposta");
+        if (row.correct.includes(letter)) marks.push("corretta");
+        return `<li><strong>${escapeHtml(letter)}.</strong> ${escapeHtml(text)}${marks.length ? ` <em>(${escapeHtml(marks.join(", "))})</em>` : ""}</li>`;
+      }).join("");
+      return `
+        <article class="review-card ${cls}">
+          <h3>${row.id}. ${escapeHtml(row.topic)} - ${escapeHtml(row.status)} - ${formatPoints(row.points)} punti</h3>
+          <p>${escapeHtml(row.prompt)}</p>
+          <p><strong>Hai selezionato:</strong> ${escapeHtml(row.selected.length ? row.selected.join(", ") : "nessuna")} · <strong>Corrette:</strong> ${escapeHtml(row.correct.join(", "))}</p>
+          <ul>${options}</ul>
+        </article>
+      `;
+    }
+
+    function renderOpenReview(row) {
+      const cls = row.points >= 5 ? "correct" : row.points >= exam.severeOpenThreshold ? "partial" : "wrong";
+      return `
+        <article class="review-card ${cls}">
+          <h3>${row.id}. ${escapeHtml(row.topic)} - ${escapeHtml(row.status)} - ${formatPoints(row.points)} punti</h3>
+          <p>${escapeHtml(row.prompt)}</p>
+          <p><strong>Risposta data:</strong></p>
+          <p class="answer-text">${escapeHtml(row.answer || "Nessuna risposta.")}</p>
+          <p><strong>Concetti riconosciuti:</strong> ${escapeHtml(row.hits.length ? row.hits.join("; ") : "pochi o nessuno")}</p>
+          <p><strong>Da migliorare:</strong> ${escapeHtml(row.misses.length ? row.misses.join("; ") : "nessuno")}</p>
+        </article>
+      `;
+    }
+
+    function tick() {
+      state.secondsLeft -= 1;
+      if (state.secondsLeft <= 0) {
+        state.secondsLeft = 0;
+        updateTimer();
+        gradeExam(true);
+        return;
+      }
+      updateTimer();
+    }
+
+    function updateTimer() {
+      const minutes = Math.floor(state.secondsLeft / 60);
+      const seconds = state.secondsLeft % 60;
+      timerEl.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      timerBox.classList.toggle("warning", state.secondsLeft <= 300 && state.secondsLeft > 60);
+      timerBox.classList.toggle("danger", state.secondsLeft <= 60);
+    }
+
+    function startExam() {
+      state.started = true;
+      state.startedAt = Date.now();
+      startScreen.style.display = "none";
+      state.timerId = setInterval(tick, 1000);
+      document.getElementById("q1").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetExam() {
+      window.location.reload();
+    }
+
+    renderExam();
+    renderHistory();
+    updateTimer();
+
+    form.addEventListener("change", () => {
+      updateProgress();
+      updateWordCounts();
+    });
+
+    form.addEventListener("input", () => {
+      updateProgress();
+      updateWordCounts();
+    });
+
+    submitBtn.addEventListener("click", () => gradeExam(false));
+    printBtn.addEventListener("click", () => window.print());
+    downloadBtn.addEventListener("click", () => {
+      if (state.currentAttempt) downloadAttempt(state.currentAttempt);
+    });
+    historyBtn.addEventListener("click", () => {
+      renderHistory();
+      historyPanel.classList.toggle("visible");
+      if (historyPanel.classList.contains("visible")) {
+        historyPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+    historyList.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const attempts = readAttempts();
+      const attempt = attempts.find((item) => item.id === button.dataset.id);
+      if (!attempt) return;
+      if (button.dataset.action === "download") {
+        downloadAttempt(attempt);
+      }
+      if (button.dataset.action === "review") {
+        renderHistory(attempt.id);
+      }
+    });
+    resetBtn.addEventListener("click", resetExam);
+    startBtn.addEventListener("click", startExam);
+  </script>
+</body>
+</html>
